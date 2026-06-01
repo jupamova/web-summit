@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Productivity Summit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0a0a0a;--white:#fff;
+  --g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d1d5db;--g400:#9ca3af;--g500:#6b7280;--g600:#4b5563;--g700:#374151;--g800:#1f2937;
+  --blue:#2563eb;--blue-l:#eff6ff;--blue-b:#bfdbfe;
+  --teal:#0f766e;--teal-l:#f0fdfa;--teal-b:#99f6e4;
+  --amber:#b45309;--amber-l:#fffbeb;--amber-b:#fde68a;
+  --purple:#6d28d9;--purple-l:#f5f3ff;--purple-b:#ddd6fe;
+  --green:#15803d;--green-l:#f0fdf4;--green-b:#bbf7d0;
+  --red:#dc2626;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+  --r:12px;--rs:8px;--rp:99px;
+}
+html,body{height:100%;background:var(--g50);font-family:var(--font);color:var(--black);-webkit-font-smoothing:antialiased}
+
+/* ── LAYOUT ── */
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--white);display:flex;flex-direction:column}
+
+/* ── HEADER ── */
+.header{background:var(--black);color:var(--white);padding:16px 20px 14px;flex-shrink:0}
+.h-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.h-title{font-size:17px;font-weight:700;letter-spacing:-0.02em}
+.h-sub{font-size:10px;color:var(--g400);font-family:var(--mono);margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+.live-pill{display:flex;align-items:center;gap:5px;background:#141414;border:1px solid #222;border-radius:var(--rp);padding:4px 10px;font-size:11px;color:var(--g400);font-family:var(--mono)}
+.ldot{width:6px;height:6px;border-radius:50%;background:#22c55e;animation:lp 2s infinite;flex-shrink:0}
+@keyframes lp{0%,100%{opacity:1}50%{opacity:.3}}
+.h-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #181818;padding-top:10px;gap:4px}
+.h-stat-v{font-size:20px;font-weight:700;font-family:var(--mono);color:var(--white);line-height:1}
+.h-stat-l{font-size:10px;color:var(--g500);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+
+/* ── STEP NAV ── */
+.step-nav{display:flex;background:var(--white);border-bottom:1px solid var(--g200);flex-shrink:0}
+.step-btn{flex:1;padding:0;background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:var(--font);transition:all .15s;display:flex;flex-direction:column;align-items:center;padding:10px 4px 8px;gap:3px}
+.step-btn.active{border-bottom-color:var(--black)}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--g100);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--g500);transition:all .15s}
+.step-btn.active .step-num{background:var(--black);color:var(--white)}
+.step-btn.done .step-num{background:var(--green-l);color:var(--green);border:1px solid var(--green-b)}
+.step-lbl{font-size:11px;font-weight:500;color:var(--g400);letter-spacing:.02em}
+.step-btn.active .step-lbl{color:var(--black)}
+
+/* ── SCREENS ── */
+.screen{flex:1;overflow-y:auto;padding:20px;display:none}
+.screen.active{display:block}
+
+/* ── FORM ── */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--g600);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1.5px solid var(--g200);border-radius:var(--rs);font-size:15px;font-family:var(--font);color:var(--black);background:var(--white);outline:none;transition:border-color .15s;appearance:none;-webkit-appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--black);box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+.field textarea{resize:vertical;min-height:80px;line-height:1.55}
+.yn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yn-btn{padding:11px;border:1.5px solid var(--g200);border-radius:var(--rs);font-size:15px;font-weight:600;font-family:var(--font);cursor:pointer;color:var(--g500);background:var(--white);transition:all .15s}
+.yn-btn.yes.sel{border-color:var(--green);background:var(--green-l);color:var(--green)}
+.yn-btn.no.sel{border-color:var(--red);background:#fef2f2;color:var(--red)}
+.primary-btn{width:100%;padding:14px;background:var(--black);color:var(--white);border:none;border-radius:var(--rs);font-size:15px;font-weight:700;font-family:var(--font);cursor:pointer;transition:background .15s;margin-top:6px;letter-spacing:-.01em}
+.primary-btn:active{background:#222}
+.primary-btn:disabled{background:var(--g200);color:var(--g400);cursor:not-allowed}
+.form-hint{font-size:12px;color:var(--g400);text-align:center;margin-top:10px;line-height:1.5}
+
+/* ── SCORECARDS ── */
+.filters-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.fil-btn{padding:5px 11px;border:1px solid var(--g200);border-radius:var(--rp);font-size:12px;font-weight:500;cursor:pointer;background:var(--white);color:var(--g500);font-family:var(--font);transition:all .15s;white-space:nowrap}
+.fil-btn.active{background:var(--black);border-color:var(--black);color:var(--white)}
+.sort-row{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.sort-lbl{font-size:12px;color:var(--g400);white-space:nowrap}
+.sort-row select{flex:1;padding:7px 10px;border:1px solid var(--g200);border-radius:var(--rs);font-size:13px;font-family:var(--font);color:var(--black);background:var(--white);outline:none;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.scard{border:1px solid var(--g200);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;background:var(--white);transition:border-color .15s}
+.scard:hover{border-color:var(--g300)}
+.scard.top1{border-color:#fbbf24;background:#fffdf5}
+.scard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.scard-badges{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:500;padding:3px 8px;border-radius:var(--rp)}
+.b-log{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.b-mfg{background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4}
+.b-mat{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.b-oth{background:#f5f3ff;color:#5b21b6;border:1px solid #ddd6fe}
+.b-sav{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;font-weight:700}
+.b-pb{background:#fafafa;color:var(--g600);border:1px solid var(--g200)}
+.b-inv-y{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.b-inv-n{background:#f0fdf4;color:#14532d;border:1px solid #bbf7d0}
+.scard-name{font-size:14px;font-weight:700;color:var(--black);line-height:1.35;margin-bottom:3px}
+.scard-plant{font-size:12px;color:var(--g400)}
+.scard-desc{font-size:13px;color:var(--g600);margin-top:8px;line-height:1.5}
+.no-msg{text-align:center;padding:48px 0;color:var(--g400);font-size:14px}
+
+/* ── VOTE SCREEN ── */
+.vote-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.my-votes-row{display:flex;align-items:center;gap:6px}
+.vdot{width:10px;height:10px;border-radius:50%;background:var(--black);transition:background .3s}
+.vdot.used{background:var(--g200)}
+.vdots-lbl{font-size:12px;color:var(--g400);margin-left:2px}
+.vcard{border:1px solid var(--g200);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;background:var(--white)}
+.vcard.top{border-color:#fbbf24;background:#fffdf5}
+.vcard-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.vote-btn{border:1.5px solid var(--g200);background:var(--white);border-radius:var(--rp);padding:7px 14px;font-size:13px;font-weight:600;font-family:var(--font);cursor:pointer;color:var(--g500);display:flex;align-items:center;gap:5px;transition:all .15s;flex-shrink:0}
+.vote-btn:hover:not(:disabled){border-color:var(--black);color:var(--black)}
+.vote-btn.voted{background:var(--black);color:var(--white);border-color:var(--black)}
+.vote-btn:disabled{opacity:.4;cursor:not-allowed}
+.bar-bg{height:4px;background:var(--g100);border-radius:2px;margin-top:10px}
+.bar-fill{height:4px;border-radius:2px;background:var(--black);transition:width .6s}
+
+/* ── PROJECTOR ── */
+.proj{display:none;min-height:100vh;background:#060606;color:var(--white);padding:28px 40px;font-family:var(--font)}
+.proj-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}
+.proj-title{font-size:32px;font-weight:700;letter-spacing:-.03em}
+.proj-sub{font-size:12px;color:#444;font-family:var(--mono);margin-top:3px;text-transform:uppercase}
+.proj-stats{display:flex;gap:28px;align-items:flex-end}
+.proj-sv{font-size:36px;font-weight:700;font-family:var(--mono);line-height:1}
+.proj-sl{font-size:10px;color:#444;text-transform:uppercase;letter-spacing:.07em;margin-top:3px}
+.proj-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.proj-card{background:#111;border:1px solid #1a1a1a;border-radius:var(--r);padding:14px 16px;margin-bottom:10px;transition:border-color .3s}
+.proj-card.top{border-color:#fbbf24;background:#0f0e00}
+.proj-rank{font-size:20px;font-weight:700;font-family:var(--mono);color:#333;min-width:28px;flex-shrink:0}
+.proj-card.top .proj-rank{color:#fbbf24}
+.proj-card-row{display:flex;align-items:center;gap:12px}
+.proj-card-name{font-size:14px;font-weight:600;color:var(--white);line-height:1.35}
+.proj-card-meta{font-size:11px;color:#444;margin-top:2px}
+.proj-votes{font-size:26px;font-weight:700;font-family:var(--mono);color:var(--white);flex-shrink:0}
+.proj-bar-bg{height:3px;background:#1a1a1a;border-radius:2px;margin-top:8px}
+.proj-bar{height:3px;border-radius:2px;transition:width .8s}
+.section-lbl{font-size:10px;font-weight:600;color:#333;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.proj-chat-box{background:#0d0d0d;border:1px solid #1a1a1a;border-radius:var(--r);padding:14px;overflow:hidden}
+.proj-citem{border-bottom:1px solid #141414;padding-bottom:8px;margin-bottom:8px}
+.proj-cuser{font-size:10px;color:#333;font-family:var(--mono);margin-bottom:3px}
+.proj-ctext{font-size:13px;color:#888;line-height:1.45}
+.proj-cats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.proj-cat-card{background:#111;border:1px solid #1a1a1a;border-radius:var(--rs);padding:12px 14px}
+.proj-cat-lbl{font-size:10px;color:#444;margin-bottom:4px}
+.proj-cat-n{font-size:24px;font-weight:700;font-family:var(--mono)}
+.proj-cat-s{font-size:10px;color:#333;margin-top:2px}
+
+/* ── CHAT ── */
+.chat-feed{background:var(--g50);border:1px solid var(--g200);border-radius:var(--r);padding:12px;max-height:280px;overflow-y:auto;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
+.ci-meta{font-size:11px;color:var(--g400);margin-bottom:3px}
+.ci-bubble{background:var(--white);border:1px solid var(--g200);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--g700);line-height:1.5;display:inline-block;max-width:94%}
+.chat-row{display:flex;gap:8px}
+.chat-row input{flex:1;padding:10px 13px;border:1.5px solid var(--g200);border-radius:var(--rs);font-size:13px;font-family:var(--font);outline:none;transition:border-color .15s}
+.chat-row input:focus{border-color:var(--black)}
+.send-btn{padding:10px 16px;background:var(--black);color:var(--white);border:none;border-radius:var(--rs);font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font)}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--black);color:var(--white);padding:10px 20px;border-radius:var(--rp);font-size:13px;font-weight:500;z-index:9999;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--red)}
+#toast.ok{background:#059669}
+
+/* ── ADMIN PANEL ── */
+.adm-card{background:var(--g50);border:1px solid var(--g200);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.adm-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.adm-btn{padding:10px;border:1.5px solid var(--g200);background:var(--white);border-radius:var(--rs);font-size:13px;font-weight:500;font-family:var(--font);cursor:pointer;color:var(--g600);transition:all .15s}
+.adm-btn:hover{border-color:var(--black)}
+.adm-btn.on{background:var(--green-l);border-color:var(--green-b);color:#065f46}
+.adm-btn.off{background:var(--amber-l);border-color:var(--amber-b);color:#78350f}
+.adm-btn.danger{border-color:#fca5a5;color:var(--red)}
+
+body.proj-mode .app{display:none}
+body.proj-mode .proj{display:block}
+
+/* ── STEP COMPLETE ── */
+.step-done-banner{background:var(--green-l);border:1px solid var(--green-b);border-radius:var(--rs);padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--green)}
+</style>
+</head>
+<body>
+
+<!-- ════════════ MOBILE APP ════════════ -->
+<div class="app" id="appView">
+
+  <div class="header">
+    <div class="h-row">
+      <div>
+        <div class="h-title">Productivity Summit</div>
+        <div class="h-sub">INNOVATION VOTING · 2025</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
+        <div class="live-pill"><div class="ldot"></div><span id="pill-n">0 proyectos</span></div>
+        <div id="closed-pill" class="live-pill" style="display:none;color:#f87171"></div>
+      </div>
+    </div>
+    <div class="h-stats">
+      <div><div class="h-stat-v" id="hs-proj">0</div><div class="h-stat-l">Proyectos</div></div>
+      <div><div class="h-stat-v" id="hs-votes">0</div><div class="h-stat-l">Votos</div></div>
+      <div><div class="h-stat-v" id="hs-sav">$0K</div><div class="h-stat-l">Savings/año</div></div>
+    </div>
+  </div>
+
+  <div class="step-nav">
+    <button class="step-btn active" onclick="goStep(1)" id="snav-1">
+      <div class="step-num" id="snum-1">1</div>
+      <div class="step-lbl">Survey</div>
+    </button>
+    <button class="step-btn" onclick="goStep(2)" id="snav-2">
+      <div class="step-num" id="snum-2">2</div>
+      <div class="step-lbl">Proyectos</div>
+    </button>
+    <button class="step-btn" onclick="goStep(3)" id="snav-3">
+      <div class="step-num" id="snum-3">3</div>
+      <div class="step-lbl">Votación</div>
+    </button>
+    <button class="step-btn" onclick="goStep(4)" id="snav-4">
+      <div class="step-num" id="snum-4">⚡</div>
+      <div class="step-lbl">En vivo</div>
+    </button>
+    <button class="step-btn" onclick="goStep(5)" id="snav-5">
+      <div class="step-num" id="snum-5">☰</div>
+      <div class="step-lbl">Admin</div>
+    </button>
+  </div>
+
+  <!-- ══ PASO 1: SURVEY ══ -->
+  <div class="screen active" id="s1">
+    <p style="font-size:13px;color:var(--g500);margin-bottom:18px;line-height:1.6">Completa el formulario en menos de 2 minutos. Toda la información se comparte con la audiencia.</p>
+
+    <div class="field">
+      <label>Plant name</label>
+      <input id="f-plant" type="text" placeholder="Nombre de la planta o sitio">
+    </div>
+
+    <div class="field">
+      <label>Cluster</label>
+      <select id="f-cluster">
+        <option value="">Seleccionar cluster...</option>
+        <option value="Logistics">Logistics</option>
+        <option value="Manufacturing">Manufacturing</option>
+        <option value="Materials">Materials</option>
+        <option value="Others">Others</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Description</label>
+      <textarea id="f-desc" rows="3" placeholder="¿Qué problema resuelve? ¿Cómo funciona?"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Savings / year (USD)</label>
+      <select id="f-savings">
+        <option value="">Seleccionar rango...</option>
+        <option value="0–500K">0 – 500K USD</option>
+        <option value="500K–800K">500K – 800K USD</option>
+        <option value="800K–1M">800K – 1M USD</option>
+        <option value="1M–2M">1M – 2M USD</option>
+        <option value=">2M">&gt; 2M USD</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Investment required</label>
+      <div class="yn-row">
+        <button class="yn-btn yes" id="inv-yes" onclick="selectInv('Yes')">✓ Yes</button>
+        <button class="yn-btn no" id="inv-no" onclick="selectInv('No')">✗ No</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Payback period</label>
+      <select id="f-payback">
+        <option value="">Seleccionar periodo...</option>
+        <option value="1 year">1 year</option>
+        <option value="2 years">2 years</option>
+        <option value="3 years">3 years</option>
+      </select>
+    </div>
+
+    <button class="primary-btn" id="submit-btn" onclick="submitProject()">Enviar proyecto →</button>
+    <p class="form-hint">Tu proyecto será visible para todos los participantes inmediatamente.</p>
+  </div>
+
+  <!-- ══ PASO 2: VISUALIZACIÓN ══ -->
+  <div class="screen" id="s2">
+    <div class="filters-row" id="cluster-filters">
+      <button class="fil-btn active" onclick="setCluster('all')" id="cf-all">Todos</button>
+      <button class="fil-btn" onclick="setCluster('Logistics')" id="cf-Logistics">Logistics</button>
+      <button class="fil-btn" onclick="setCluster('Manufacturing')" id="cf-Manufacturing">Manufacturing</button>
+      <button class="fil-btn" onclick="setCluster('Materials')" id="cf-Materials">Materials</button>
+      <button class="fil-btn" onclick="setCluster('Others')" id="cf-Others">Others</button>
+    </div>
+    <div class="sort-row">
+      <span class="sort-lbl">Ordenar por</span>
+      <select id="sort-sel" onchange="renderCards()">
+        <option value="votes">Votos (más votado)</option>
+        <option value="savings">Impacto (savings)</option>
+        <option value="payback">Rapidez (payback)</option>
+        <option value="recent">Más reciente</option>
+      </select>
+    </div>
+    <div id="cards-list"></div>
+  </div>
+
+  <!-- ══ PASO 3: VOTACIÓN ══ -->
+  <div class="screen" id="s3">
+    <div class="vote-header">
+      <div class="my-votes-row">
+        <div class="vdot" id="vd0"></div>
+        <div class="vdot" id="vd1"></div>
+        <div class="vdot" id="vd2"></div>
+        <span class="vdots-lbl" id="vdots-lbl">3 votos disponibles</span>
+      </div>
+      <span style="font-size:11px;color:var(--g400)" id="voting-status-lbl"></span>
+    </div>
+    <div id="vote-list"></div>
+  </div>
+
+  <!-- ══ PASO 4: EN VIVO ══ -->
+  <div class="screen" id="s4">
+    <div style="margin-bottom:18px">
+      <div class="section-lbl">Ranking en vivo</div>
+      <div id="live-ranking"></div>
+    </div>
+    <div style="margin-bottom:4px">
+      <div class="section-lbl">Discusión</div>
+      <div class="chat-feed" id="chat-feed"></div>
+      <div class="chat-row">
+        <input type="text" id="chat-in" placeholder="Comentar en vivo..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="send-btn" onclick="sendChat()">↑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ADMIN ══ -->
+  <div class="screen" id="s5">
+    <div id="adm-login">
+      <p style="font-size:13px;color:var(--g500);margin-bottom:14px">Acceso de organizador del summit.</p>
+      <div style="display:flex;gap:8px">
+        <input type="password" id="adm-code" placeholder="Código admin" style="flex:1;padding:11px 13px;border:1.5px solid var(--g200);border-radius:var(--rs);font-size:14px;font-family:var(--font);outline:none" onkeydown="if(event.key==='Enter')admLogin()">
+        <button class="primary-btn" style="width:auto;margin:0;padding:11px 20px" onclick="admLogin()">Entrar</button>
+      </div>
+      <p style="font-size:12px;color:var(--g300);margin-top:10px">Demo: summit2025</p>
+    </div>
+    <div id="adm-panel" style="display:none">
+      <div class="adm-card">
+        <div class="section-lbl" style="margin-bottom:10px">Control del summit</div>
+        <div class="adm-btns">
+          <button class="adm-btn on" id="adm-sub-btn" onclick="admToggleSub()">✓ Envíos abiertos</button>
+          <button class="adm-btn on" id="adm-vot-btn" onclick="admToggleVot()">✓ Votación abierta</button>
+        </div>
+      </div>
+      <div class="adm-card">
+        <div class="section-lbl" style="margin-bottom:10px">Proyectos por cluster</div>
+        <div id="adm-clusters"></div>
+      </div>
+      <div class="adm-card">
+        <div class="section-lbl" style="margin-bottom:10px">Todos los proyectos</div>
+        <div id="adm-proj-list"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+        <button class="adm-btn" onclick="admLogout()">Cerrar sesión</button>
+        <button class="adm-btn danger" onclick="admClearAll()">Borrar todo</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ════════════ PROJECTOR VIEW ════════════ -->
+<div class="proj" id="projView">
+  <div class="proj-hd">
+    <div>
+      <div class="proj-title">Productivity Summit</div>
+      <div class="proj-sub">INNOVATION VOTING · EN VIVO</div>
+    </div>
+    <div class="proj-stats">
+      <div><div class="proj-sv" id="ps-proj">0</div><div class="proj-sl">Proyectos</div></div>
+      <div><div class="proj-sv" id="ps-votes">0</div><div class="proj-sl">Votos</div></div>
+      <div><div class="proj-sv" id="ps-sav">—</div><div class="proj-sl">Top savings</div></div>
+      <div style="display:flex;align-items:center;gap:6px;padding-bottom:4px"><div class="ldot" style="width:8px;height:8px"></div><span style="font-size:11px;color:#333;font-family:var(--mono)">LIVE</span></div>
+    </div>
+  </div>
+  <div class="proj-cols">
+    <div>
+      <div class="section-lbl">Ranking — banco de proyectos</div>
+      <div id="proj-ranking"></div>
+    </div>
+    <div>
+      <div class="section-lbl">Por cluster</div>
+      <div class="proj-cats-grid" id="proj-cats"></div>
+      <div class="section-lbl" style="margin-top:4px">Discusión en vivo</div>
+      <div class="proj-chat-box">
+        <div id="proj-chat" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, push, set, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ╔═══════════════════════════════════════════════════╗
+// ║  CONFIGURACIÓN FIREBASE — reemplaza estos valores ║
+// ║  console.firebase.google.com → tu proyecto →     ║
+// ║  Configuración del proyecto → SDK Config         ║
+// ╚═══════════════════════════════════════════════════╝
+const FB = {
+  apiKey:"TU_API_KEY",
+  authDomain:"TU_PROYECTO.firebaseapp.com",
+  databaseURL:"https://TU_PROYECTO-default-rtdb.firebaseio.com",
+  projectId:"TU_PROYECTO",
+  storageBucket:"TU_PROYECTO.appspot.com",
+  messagingSenderId:"TU_SENDER_ID",
+  appId:"TU_APP_ID"
+};
+
+// ── SAVINGS ORDER (para ordenar) ──
+const SAV_ORDER = {"0–500K":1,"500K–800K":2,"800K–1M":3,"1M–2M":4,">2M":5};
+const SAV_COLORS = {"0–500K":"#15803d","500K–800K":"#0f766e","800K–1M":"#1d4ed8","1M–2M":"#6d28d9",">2M":"#b91c1c"};
+const CLUSTER_BADGE = {Logistics:"b-log",Manufacturing:"b-mfg",Materials:"b-mat",Others:"b-oth"};
+const CLUSTER_COLOR = {Logistics:"#2563eb",Manufacturing:"#0f766e",Materials:"#d97706",Others:"#6d28d9"};
+
+// ── STATE ──
+let db, projects={}, comments=[], status={submissionsOpen:true,votingOpen:true};
+let myVotes=JSON.parse(localStorage.getItem("sv_votes")||"[]");
+let myName=localStorage.getItem("sv_name")||"";
+let selectedInv=null, clusterFilter="all", isAdmin=false;
+const isProjMode=location.search.includes("pantalla");
+const myUID=(()=>{let u=localStorage.getItem("sv_uid");if(!u){u="u"+Math.random().toString(36).slice(2,10);localStorage.setItem("sv_uid",u);}return u;})();
+
+// ── INIT ──
+function init(){
+  if(isProjMode) document.body.classList.add("proj-mode");
+  if(myName) document.getElementById("f-plant").value=myName;
+  try{
+    const app=initializeApp(FB);
+    db=getDatabase(app);
+    onValue(ref(db,"projects"),s=>{projects=s.val()||{};renderAll();});
+    onValue(ref(db,"comments"),s=>{
+      const r=s.val()||{};
+      comments=Object.values(r).sort((a,b)=>a.ts-b.ts);
+      renderChat();renderProjChat();
+    });
+    onValue(ref(db,"status"),s=>{status=s.val()||{submissionsOpen:true,votingOpen:true};updateStatus();});
+  }catch(e){toast("Firebase no configurado — modo demo","err");loadDemo();}
+}
+
+function loadDemo(){
+  projects={
+    d1:{id:"d1",plant:"Plant A",cluster:"Manufacturing",desc:"Automatización de línea de ensamble con cobots — redujo defectos en 34%.",savings:"1M–2M",inv:"Yes",payback:"2 years",votes:{},ts:Date.now()-7200000},
+    d2:{id:"d2",plant:"Plant B",cluster:"Logistics",desc:"Sistema de ruteo dinámico con IA para flota de distribución.",savings:">2M",inv:"Yes",payback:"1 year",votes:{},ts:Date.now()-5400000},
+    d3:{id:"d3",plant:"Plant C",cluster:"Materials",desc:"Digitalización de inventarios con RFID — cero errores en 3 meses.",savings:"500K–800K",inv:"No",payback:"1 year",votes:{},ts:Date.now()-3600000},
+    d4:{id:"d4",plant:"Plant D",cluster:"Manufacturing",desc:"Mantenimiento predictivo con sensores IoT en prensas hidráulicas.",savings:"800K–1M",inv:"Yes",payback:"2 years",votes:{},ts:Date.now()-1800000},
+  };
+  comments=[
+    {user:"Carlos R.",text:"El proyecto de Plant B es exactamente lo que necesitamos escalar.",ts:Date.now()-1200000},
+    {user:"Ana T.",text:"¿Plant A tiene documentado el proceso de implementación?",ts:Date.now()-600000},
+  ];
+  renderAll();renderChat();renderProjChat();
+}
+
+// ── HELPERS ──
+function sorted(){
+  const arr=Object.values(projects);
+  const s=document.getElementById("sort-sel")?.value||"votes";
+  return arr.sort((a,b)=>{
+    if(s==="savings") return (SAV_ORDER[b.savings]||0)-(SAV_ORDER[a.savings]||0);
+    if(s==="payback") return paybackN(a.payback)-paybackN(b.payback);
+    if(s==="recent") return b.ts-a.ts;
+    return vc(b)-vc(a);
+  });
+}
+function vc(p){return p.votes?Object.keys(p.votes).length:0;}
+function paybackN(v){return v==="1 year"?1:v==="2 years"?2:3;}
+function ago(ts){const d=Math.floor((Date.now()-ts)/1000);if(d<60)return"ahora";if(d<3600)return Math.floor(d/60)+"m";if(d<86400)return Math.floor(d/3600)+"h";return Math.floor(d/86400)+"d";}
+function savColor(s){return SAV_COLORS[s]||"#374151";}
+
+// ── RENDER ALL ──
+function renderAll(){
+  const arr=Object.values(projects);
+  const tv=arr.reduce((s,p)=>s+vc(p),0);
+  const topSav=arr.sort((a,b)=>(SAV_ORDER[b.savings]||0)-(SAV_ORDER[a.savings]||0))[0]?.savings||"—";
+  document.getElementById("hs-proj").textContent=arr.length;
+  document.getElementById("hs-votes").textContent=tv;
+  document.getElementById("hs-sav").textContent=topSav.replace("K","K").replace(">",">");
+  document.getElementById("pill-n").textContent=arr.length+" proyecto"+(arr.length!==1?"s":"");
+  document.getElementById("ps-proj").textContent=arr.length;
+  document.getElementById("ps-votes").textContent=tv;
+  document.getElementById("ps-sav").textContent=topSav;
+  renderCards();renderVoteList();renderLiveRanking();renderProjRanking();renderProjCats();
+  if(isAdmin)renderAdmin();
+  updateVoteDots();
+}
+
+// PASO 2 — SCORECARDS
+function renderCards(){
+  const el=document.getElementById("cards-list");
+  let arr=sorted();
+  if(clusterFilter!=="all") arr=arr.filter(p=>p.cluster===clusterFilter);
+  if(!arr.length){el.innerHTML=`<div class="no-msg">No hay proyectos aún.<br>¡Sé el primero en enviar uno!</div>`;return;}
+  const maxV=vc(arr[0])||1;
+  el.innerHTML=arr.map((p,i)=>{
+    const isTop=i===0&&vc(p)>0;
+    const pct=Math.round(vc(p)/maxV*100);
+    return`<div class="scard${isTop?" top1":""}">
+      <div class="scard-badges">
+        ${isTop?`<span style="font-size:13px">👑</span>`:""}
+        <span class="badge ${CLUSTER_BADGE[p.cluster]||"b-oth"}">${p.cluster||"—"}</span>
+        <span class="badge b-sav" style="color:${savColor(p.savings)}">${p.savings||"—"}/año</span>
+        <span class="badge b-pb">⏱ ${p.payback||"—"}</span>
+        <span class="badge ${p.inv==="Yes"?"b-inv-y":"b-inv-n"}">${p.inv==="Yes"?"💰 Inv. req.":"✓ Sin inv."}</span>
+      </div>
+      <div class="scard-name">${p.plant||"Sin nombre"}</div>
+      ${p.desc?`<div class="scard-desc">${p.desc}</div>`:""}
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${CLUSTER_COLOR[p.cluster]||"#374151"}"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+        <span style="font-size:11px;color:var(--g400)">${ago(p.ts)}</span>
+        <span style="font-size:12px;color:var(--g400);font-family:var(--mono)">${vc(p)} votos</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// PASO 3 — VOTACIÓN
+function renderVoteList(){
+  const el=document.getElementById("vote-list");
+  const arr=Object.values(projects).sort((a,b)=>vc(b)-vc(a));
+  if(!arr.length){el.innerHTML=`<div class="no-msg">No hay proyectos aún.</div>`;return;}
+  const maxV=vc(arr[0])||1;
+  el.innerHTML=arr.map((p,i)=>{
+    const voted=myVotes.includes(p.id||p._key||"");
+    const cnt=vc(p);
+    const pct=Math.round(cnt/maxV*100);
+    const isTop=i===0&&cnt>0;
+    const id=p.id||p._key||Object.keys(projects).find(k=>projects[k]===p)||"";
+    return`<div class="vcard${isTop?" top":""}">
+      <div class="vcard-row">
+        <div style="flex:1;min-width:0">
+          <div class="scard-badges">
+            ${isTop?`<span style="font-size:13px">👑</span>`:""}
+            <span class="badge ${CLUSTER_BADGE[p.cluster]||"b-oth"}">${p.cluster||"—"}</span>
+            <span class="badge b-sav" style="color:${savColor(p.savings)}">${p.savings||"—"}/año</span>
+            <span class="badge b-pb">⏱ ${p.payback||"—"}</span>
+          </div>
+          <div class="scard-name" style="font-size:14px">${p.plant||"Sin nombre"}</div>
+          ${p.desc?`<div class="scard-desc">${p.desc.slice(0,100)}${p.desc.length>100?"...":""}</div>`:""}
+        </div>
+        <button class="vote-btn${voted?" voted":""}" onclick="doVote('${id}')" ${voted||!status.votingOpen?"disabled":""}>
+          ${voted?"✓":"↑"} ${cnt}
+        </button>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${CLUSTER_COLOR[p.cluster]||"#374151"}"></div></div>
+    </div>`;
+  }).join("");
+}
+
+// PASO 4 — LIVE RANKING
+function renderLiveRanking(){
+  const el=document.getElementById("live-ranking");
+  const arr=Object.values(projects).sort((a,b)=>vc(b)-vc(a)).slice(0,8);
+  const maxV=vc(arr[0])||1;
+  if(!arr.length){el.innerHTML=`<div style="color:var(--g400);text-align:center;padding:24px 0;font-size:13px">Aún no hay votos</div>`;return;}
+  el.innerHTML=arr.map((p,i)=>{
+    const cnt=vc(p);
+    const pct=Math.round(cnt/maxV*100);
+    return`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div style="width:22px;height:22px;border-radius:50%;background:${i===0?"var(--black)":"var(--g100)"};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:${i===0?"#fff":"var(--g400)"};flex-shrink:0">${i+1}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px;gap:8px">
+          <span style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.plant||"—"}</span>
+          <span style="font-size:12px;color:var(--g400);font-family:var(--mono);flex-shrink:0">${cnt}v</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="bar-bg" style="flex:1"><div class="bar-fill" style="width:${pct}%;background:${CLUSTER_COLOR[p.cluster]||"#374151"}"></div></div>
+          <span class="badge b-sav" style="color:${savColor(p.savings)};font-size:10px;padding:2px 6px">${p.savings||"—"}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderChat(){
+  const el=document.getElementById("chat-feed");
+  if(!comments.length){el.innerHTML=`<div style="color:var(--g400);font-size:13px;text-align:center;padding:24px 0">Sé el primero en comentar</div>`;return;}
+  el.innerHTML=comments.map(c=>`<div><div class="ci-meta">${c.user} · ${ago(c.ts)}</div><div class="ci-bubble">${c.text}</div></div>`).join("");
+  el.scrollTop=el.scrollHeight;
+}
+
+// PROJECTOR
+function renderProjRanking(){
+  const el=document.getElementById("proj-ranking");
+  const arr=Object.values(projects).sort((a,b)=>vc(b)-vc(a)).slice(0,7);
+  const maxV=vc(arr[0])||1;
+  if(!arr.length){el.innerHTML=`<div style="color:#333;text-align:center;padding:32px 0;font-size:14px">Esperando proyectos...</div>`;return;}
+  el.innerHTML=arr.map((p,i)=>{
+    const cnt=vc(p);
+    const pct=Math.round(cnt/maxV*100);
+    return`<div class="proj-card${i===0?" top":""}">
+      <div class="proj-card-row">
+        <div class="proj-rank">${i===0?"👑":i+1}</div>
+        <div style="flex:1;min-width:0">
+          <div class="proj-card-name">${p.plant||"—"}</div>
+          <div class="proj-card-meta">${p.cluster||"—"} · ${p.savings||"—"}/año · ⏱ ${p.payback||"—"}${p.inv?" · Inv: "+p.inv:""}</div>
+          <div class="proj-bar-bg"><div class="proj-bar" style="width:${pct}%;background:${CLUSTER_COLOR[p.cluster]||"#374151"}"></div></div>
+        </div>
+        <div class="proj-votes">${cnt}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderProjCats(){
+  const el=document.getElementById("proj-cats");
+  const arr=Object.values(projects);
+  el.innerHTML=["Logistics","Manufacturing","Materials","Others"].map(c=>{
+    const ps=arr.filter(p=>p.cluster===c);
+    const topS=ps.sort((a,b)=>(SAV_ORDER[b.savings]||0)-(SAV_ORDER[a.savings]||0))[0]?.savings||"—";
+    return`<div class="proj-cat-card">
+      <div class="proj-cat-lbl">${c}</div>
+      <div class="proj-cat-n" style="color:${CLUSTER_COLOR[c]}">${ps.length}</div>
+      <div class="proj-cat-s">Top: ${topS}/año</div>
+    </div>`;
+  }).join("");
+}
+
+function renderProjChat(){
+  const el=document.getElementById("proj-chat");
+  const last=comments.slice(-4).reverse();
+  if(!last.length){el.innerHTML=`<div style="color:#333;font-size:13px">Los comentarios aparecerán aquí...</div>`;return;}
+  el.innerHTML=last.map(c=>`<div class="proj-citem"><div class="proj-cuser">${c.user} · ${ago(c.ts)}</div><div class="proj-ctext">${c.text}</div></div>`).join("");
+}
+
+function renderAdmin(){
+  const arr=Object.values(projects).sort((a,b)=>vc(b)-vc(a));
+  const el=document.getElementById("adm-proj-list");
+  if(!arr.length){el.innerHTML=`<div style="color:var(--g400);font-size:13px">Sin proyectos.</div>`;return;}
+  el.innerHTML=arr.map((p,i)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--g100);font-size:13px">
+      <div><span style="color:var(--g400);margin-right:6px">${i+1}.</span><strong>${p.plant||"—"}</strong> <span style="color:var(--g400)">(${p.cluster})</span></div>
+      <span style="color:var(--g400);font-family:var(--mono);font-size:11px">${vc(p)}v · ${p.savings}</span>
+    </div>`).join("");
+  const cats=document.getElementById("adm-clusters");
+  cats.innerHTML=["Logistics","Manufacturing","Materials","Others"].map(c=>{
+    const ps=arr.filter(p=>p.cluster===c);
+    return`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--g100);font-size:13px">
+      <span style="color:${CLUSTER_COLOR[c]};font-weight:500">${c}</span>
+      <span style="color:var(--g400)">${ps.length} proyectos · ${ps.reduce((s,p)=>s+vc(p),0)} votos</span>
+    </div>`;
+  }).join("");
+}
+
+function updateVoteDots(){
+  for(let i=0;i<3;i++){
+    const d=document.getElementById("vd"+i);
+    if(d) d.className="vdot"+(i<myVotes.length?" used":"");
+  }
+  const l=document.getElementById("vdots-lbl");
+  if(l) l.textContent=(3-myVotes.length)+" votos restante"+(3-myVotes.length!==1?"s":"");
+}
+
+function updateStatus(){
+  const p=document.getElementById("closed-pill");
+  const msgs=[];
+  if(!status.submissionsOpen) msgs.push("Envíos cerrados");
+  if(!status.votingOpen) msgs.push("Votación cerrada");
+  if(msgs.length){p.style.display="flex";p.textContent=msgs.join(" · ");}else p.style.display="none";
+  const sb=document.getElementById("submit-btn");
+  if(sb){sb.disabled=!status.submissionsOpen;sb.textContent=status.submissionsOpen?"Enviar proyecto →":"Envíos cerrados";}
+  const sv=document.getElementById("voting-status-lbl");
+  if(sv) sv.textContent=status.votingOpen?"":"Votación cerrada";
+  const ab=document.getElementById("adm-sub-btn"),vb=document.getElementById("adm-vot-btn");
+  if(ab){ab.className="adm-btn "+(status.submissionsOpen?"on":"off");ab.textContent=(status.submissionsOpen?"✓ Envíos abiertos":"✗ Envíos cerrados");}
+  if(vb){vb.className="adm-btn "+(status.votingOpen?"on":"off");vb.textContent=(status.votingOpen?"✓ Votación abierta":"✗ Votación cerrada");}
+}
+
+// ── ACTIONS ──
+window.goStep=function(n){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".step-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("s"+n).classList.add("active");
+  document.getElementById("snav-"+n).classList.add("active");
+  if(n===2) renderCards();
+  if(n===3) renderVoteList();
+};
+
+window.selectInv=function(v){
+  selectedInv=v;
+  document.getElementById("inv-yes").className="yn-btn yes"+(v==="Yes"?" sel":"");
+  document.getElementById("inv-no").className="yn-btn no"+(v==="No"?" sel":"");
+};
+
+window.setCluster=function(c){
+  clusterFilter=c;
+  document.querySelectorAll(".fil-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("cf-"+c)?.classList.add("active");
+  renderCards();
+};
+
+window.submitProject=async function(){
+  if(!status.submissionsOpen){toast("Los envíos están cerrados","err");return;}
+  const plant=document.getElementById("f-plant").value.trim();
+  const cluster=document.getElementById("f-cluster").value;
+  const desc=document.getElementById("f-desc").value.trim();
+  const savings=document.getElementById("f-savings").value;
+  const payback=document.getElementById("f-payback").value;
+  if(!plant){toast("Ingresa el nombre de la planta","err");return;}
+  if(!cluster){toast("Selecciona un cluster","err");return;}
+  if(!savings){toast("Selecciona el rango de savings","err");return;}
+  if(!payback){toast("Selecciona el payback","err");return;}
+  if(selectedInv===null){toast("Selecciona si requiere inversión","err");return;}
+  localStorage.setItem("sv_name",plant);myName=plant;
+  const p={plant,cluster,desc,savings,inv:selectedInv,payback,votes:{},ts:Date.now()};
+  try{
+    if(db){const r=await push(ref(db,"projects"),p);p.id=r.key;}
+    else{const id="d"+Date.now();p.id=id;projects[id]=p;renderAll();}
+    document.getElementById("f-desc").value="";
+    document.getElementById("f-savings").value="";
+    document.getElementById("f-payback").value="";
+    document.getElementById("f-cluster").value="";
+    selectedInv=null;
+    document.getElementById("inv-yes").className="yn-btn yes";
+    document.getElementById("inv-no").className="yn-btn no";
+    document.getElementById("snum-1").textContent="✓";
+    document.getElementById("snav-1").className="step-btn done";
+    toast("¡Proyecto enviado! Ahora puedes votar","ok");
+    setTimeout(()=>window.goStep(2),1200);
+  }catch(e){toast("Error al enviar","err");console.error(e);}
+};
+
+window.doVote=async function(id){
+  if(!status.votingOpen){toast("La votación está cerrada","err");return;}
+  if(myVotes.includes(id)){toast("Ya votaste por este proyecto","err");return;}
+  if(myVotes.length>=3){toast("Máximo 3 votos por persona","err");return;}
+  try{
+    if(db) await update(ref(db,"projects/"+id+"/votes"),{[myUID]:true});
+    else if(projects[id]){projects[id].votes=projects[id].votes||{};projects[id].votes[myUID]=true;renderAll();}
+    myVotes.push(id);
+    localStorage.setItem("sv_votes",JSON.stringify(myVotes));
+    updateVoteDots();renderVoteList();renderCards();renderLiveRanking();
+    toast("¡Voto registrado!","ok");
+  }catch(e){toast("Error al votar","err");}
+};
+
+window.sendChat=async function(){
+  const inp=document.getElementById("chat-in");
+  const text=inp.value.trim();if(!text)return;
+  const name=myName||"Participante";
+  const c={user:name,text,ts:Date.now()};
+  try{
+    if(db) await push(ref(db,"comments"),c);
+    else{comments.push(c);renderChat();renderProjChat();}
+    inp.value="";
+  }catch(e){toast("Error al comentar","err");}
+};
+
+window.admLogin=function(){
+  if(document.getElementById("adm-code").value==="summit2025"){
+    isAdmin=true;
+    document.getElementById("adm-login").style.display="none";
+    document.getElementById("adm-panel").style.display="block";
+    renderAdmin();
+  }else toast("Código incorrecto","err");
+};
+window.admLogout=function(){
+  isAdmin=false;
+  document.getElementById("adm-login").style.display="block";
+  document.getElementById("adm-panel").style.display="none";
+  document.getElementById("adm-code").value="";
+};
+window.admToggleSub=async function(){
+  const n=!status.submissionsOpen;
+  try{if(db) await update(ref(db,"status"),{submissionsOpen:n});else{status.submissionsOpen=n;updateStatus();}toast(n?"Envíos abiertos":"Envíos cerrados");}catch(e){toast("Error","err");}
+};
+window.admToggleVot=async function(){
+  const n=!status.votingOpen;
+  try{if(db) await update(ref(db,"status"),{votingOpen:n});else{status.votingOpen=n;updateStatus();}toast(n?"Votación abierta":"Votación cerrada");}catch(e){toast("Error","err");}
+};
+window.admClearAll=async function(){
+  if(!confirm("¿Borrar TODOS los proyectos y comentarios?"))return;
+  try{
+    if(db){await set(ref(db,"projects"),null);await set(ref(db,"comments"),null);}
+    else{projects={};comments=[];renderAll();renderChat();renderProjChat();}
+    toast("Datos borrados");
+  }catch(e){toast("Error","err");}
+};
+
+function toast(msg,type="ok"){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.className="show"+(type==="err"?" err":type==="ok"?" ok":"");
+  clearTimeout(t._t);t._t=setTimeout(()=>{t.className="";},3000);
+}
+
+init();
+</script>
+</body>
+</html>
